@@ -1,20 +1,21 @@
 # Launch drafts (not posted)
 
-Drafts for a Show HN post and an r/rust post. Numbers are from the 2026-12-07 run of
-`docs/scoreboard.md` and `scripts/h2h.sh`. Nothing here should be posted until the scoreboard,
+Drafts for Show HN, r/rust and X. Numbers are from the 2026-12-07 run of
+`docs/scoreboard.md` and `scripts/h2h.sh`, and the 2026-12-08 `scripts/fleet.sh` run (`docs/fleet.md`). Nothing here should be posted until the scoreboard,
 macOS CI and the fallback list are checked.
 
 ---
 
 ## Show HN
 
-**Title:** Show HN: sakofa – a Rust build cache that reuses the crates your machine already built
+**Title:** Show HN: sakofa – run 5 coding agents on one Rust repo without 5 full builds
 
 **Body:**
 
-You run `git worktree add` to try something on the side. It's the same commit you built ten
-minutes ago, one folder over, and cargo compiles all of it again: ten seconds on ripgrep, three
-minutes on nushell, six on typst.
+Coding agents work in parallel, one git worktree each. With Rust, every new worktree compiles
+the whole project from scratch, so five agents means five full builds fighting for the same
+cores. On bottom (a Rust system monitor), five agents that each build, edit a line and build
+again take 508 s with cargo. With sakofa they take 4.3 s, on 45% less disk.
 
 ⟨Optional, only if it is true for you: "I hit this every day running parallel agent sessions."⟩
 
@@ -80,14 +81,17 @@ Repo, benchmark scripts and the full scoreboard: https://github.com/aksh-b/sakof
 
 ## r/rust
 
-**Title:** sakofa: compile each crate once, reuse it everywhere (a cargo drop-in
-for worktrees, branches and agents)
+**Title:** sakofa: every new worktree starts already built (a cargo drop-in for parallel
+agents, branches and clones)
 
 **Body:**
 
-A new worktree is the same code you built minutes ago, one folder over, and cargo compiles all of
-it again. In Akan, *Sankofa* means "go back and fetch it"; sakofa does that
-for Rust, restoring any crate whose inputs exactly match something already built.
+Five agents, five worktrees, one Rust repo: cargo compiles the project five times. In Akan,
+*Sankofa* means "go back and fetch it"; sakofa does that for Rust, restoring any crate whose
+inputs exactly match something already built.
+
+Five agents on bottom (build, one-line edit, build), cargo / sccache / kache / **sakofa**:
+508 / 222 / 44.7 / **4.3 s**; disk 6.7 / 6.9 / 6.1 / **3.7 GB** (`docs/fleet.md`, one run).
 
 New worktree, cargo / sccache / kache / **sakofa**: ripgrep 9.8 / 6.9 / 0.46 / **0.29 s**, nushell
 198 / 167 / 61 / **20 s**, typst 367 / 263 / 34 / **3.5 s**.
@@ -114,6 +118,37 @@ Ask: try it on your repo and run `SAKOFA_LOG=1 sakofa build`. If it falls back t
 reason it prints is the most useful bug report.
 
 ---
+
+## X (thread)
+
+Post with the replay as a video: screen-record the 5-agent race on the website at real speed
+(sakofa's agents finish at 4.3 s while cargo's bars barely move), about 15 s, then cut.
+
+**1/** Five coding agents, five git worktrees, one Rust repo.
+
+cargo: 508 seconds. Every worktree compiles everything again.
+sakofa: 4.3 seconds.
+
+sakofa is a drop-in for cargo that compiles each crate once and restores it everywhere.
+⟨video⟩
+
+**2/** How: before running rustc, sakofa hashes the exact invocation, every file rustc read (from
+its own dep-info), the env it read and every dependency's identity. A match anywhere on the
+machine is restored by hardlink. Any doubt, and it runs real cargo.
+
+**3/** Same run, other tools: sccache 222 s, kache 44.7 s. Disk for the main checkout, five
+worktrees and the cache: 3.7 GB vs cargo's 6.7 GB.
+
+**4/** The honest part: the first edit right after a restore costs 2.6 s vs cargo's 2.1 s
+(rustc's incremental state can't move between folders), and cold builds are about 3% slower.
+Every number, including the losses: ⟨scoreboard link⟩
+
+**5/** One command, and every agent gets it without prompt changes:
+`cargo install --locked --git https://github.com/aksh-b/sakofa sakofa && sakofa shim install`
+https://aksh-b.github.io/sakofa/
+
+Rules for the X launch: post from your own account, reply to people's questions with numbers, no
+paid boosts, no asking friends to like or repost en masse, no tagging people who haven't engaged.
 
 ## Pre-launch checklist
 

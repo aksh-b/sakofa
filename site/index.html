@@ -118,6 +118,26 @@ button.replay {
 }
 button.replay:hover { filter: brightness(1.08); }
 button.replay:disabled { opacity: 0.6; cursor: default; }
+.race-head { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 10px 18px; justify-content: space-between; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--band-line); border-radius: 9px; padding: 3px; gap: 3px; background: var(--band-panel); }
+.seg button { font: 600 0.82rem var(--font-ui); color: var(--band-muted); background: transparent; border: 0; border-radius: 6px; padding: 7px 12px; cursor: pointer; white-space: nowrap; }
+.seg button[aria-selected="true"], .seg button[aria-pressed="true"] { background: var(--band-line); color: var(--band-fg); }
+.race { margin-top: 16px; }
+/* fleet mode: one row per agent, bars on a shared time scale */
+.agent { display: grid; grid-template-columns: 4.6em 1fr 5.4em; gap: 10px; align-items: center; height: 2.6em; }
+.agent .who { color: var(--band-muted); }
+.agent .track { height: 10px; background: var(--band-line); border-radius: 3px; overflow: hidden; display: flex; }
+.agent .track i { display: block; height: 100%; width: 0; }
+.agent .track .b { background: #8A94A6; }
+.agent .track .e { background: #C5CCD8; }
+.term.sakofa .agent .track .b { background: var(--tide); }
+.term.sakofa .agent .track .e { background: var(--tide-light); }
+.agent .t { text-align: right; font-variant-numeric: tabular-nums; }
+.agent.done .t { color: var(--band-fg); font-weight: 700; }
+.term.sakofa .agent.done .t { color: var(--tide); }
+.legend[hidden] { display: none; }
+.legend { display: flex; gap: 16px; font: 0.78rem var(--font-mono); color: var(--band-muted); padding: 0 14px 10px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
 
 /* ---------- sections ---------- */
 section.block { padding-block: 64px 8px; }
@@ -220,9 +240,9 @@ footer a:hover { color: var(--ink); }
   <section class="hero">
     <div class="wrap">
       <p class="eyebrow">A drop-in for Rust's cargo</p>
-      <h1 style="margin-top:16px">Compile each crate once. <em>Reuse it everywhere.</em></h1>
-      <p class="lede">You run <code>git worktree add</code> to try something on the side. It is the same commit you built ten minutes ago, one folder over, and cargo compiles all of it again: ten seconds on ripgrep, three minutes on nushell, six on typst.</p>
-      <p class="lede" style="margin-top:14px">In Akan, <em>Sankofa</em> means &ldquo;go back and fetch it.&rdquo; sakofa fetches every crate your machine, or your team's cache, already built from exactly the same inputs. If it isn't sure, it runs cargo.</p>
+      <h1 style="margin-top:16px">Every new worktree <em>starts already built.</em></h1>
+      <p class="lede">Coding agents work in parallel, one <code>git worktree</code> each. cargo compiles every one of them from scratch, so five agents means five full builds. sakofa compiles each crate once and restores it in every worktree that needs it, checked by content hash. Five agents on bottom: <strong>8.5 minutes with cargo, 4.3 seconds with sakofa.</strong></p>
+      <p class="lede" style="margin-top:14px">In Akan, <em>Sankofa</em> means &ldquo;go back and fetch it.&rdquo; sakofa fetches every crate your machine, or your team's cache, already built from exactly the same inputs. Same for you on a branch switch or a fresh clone. If it isn't sure, it runs cargo.</p>
       <div class="install" id="install">
         <div class="cmd"><span class="p">$</span><span class="t" id="cmd1">cargo install --locked --git https://github.com/aksh-b/sakofa sakofa &amp;&amp; sakofa shim install</span><button class="copy" type="button" data-copy="cmd1">Copy</button></div>
       </div>
@@ -232,39 +252,62 @@ footer a:hover { color: var(--ink); }
 
   <section class="band" aria-labelledby="race-h">
     <div class="wrap">
-      <p class="eyebrow" style="color:var(--tide)">git worktree add ../rg-2</p>
+      <p class="eyebrow" style="color:var(--tide)" id="race-eyebrow">git worktree add ../rg-2</p>
       <h2 id="race-h" style="margin-top:12px">A new worktree, built in 0.3 seconds</h2>
-      <p class="sub">Same machine, same commit, empty <code style="background:transparent;border-color:var(--band-line);color:var(--band-fg)">target/</code>. cargo compiles all 63 units again. sakofa finds every crate already built in the first worktree, checks the hashes and restores it. Only two build scripts run.</p>
+      <p class="sub" id="race-sub">Same machine, same commit, empty <code style="background:transparent;border-color:var(--band-line);color:var(--band-fg)">target/</code>. cargo compiles all 63 units again. sakofa finds every crate already built in the first worktree, checks the hashes and restores it. Only two build scripts run.</p>
 
+      <div class="race-head">
+        <div class="seg" role="tablist" aria-label="Scenario">
+          <button type="button" role="tab" aria-selected="true" data-mode="fleet">5 agents · bottom</button>
+          <button type="button" role="tab" aria-selected="false" data-mode="one">1 worktree · ripgrep</button>
+        </div>
+        <div class="seg" aria-label="Playback speed">
+          <button type="button" aria-pressed="true" data-speed="1">Real speed</button>
+          <button type="button" aria-pressed="false" data-speed="10">10×</button>
+        </div>
+      </div>
       <div class="race">
         <div class="term cargo">
-          <div class="bar"><span><b>cargo build</b> · ~/rg-2</span><span>stock cargo 1.99</span></div>
+          <div class="bar"><span id="bar-cargo"><b>cargo build</b> · ~/rg-2</span><span>stock cargo 1.99</span></div>
           <div class="meter"><i id="m-cargo"></i></div>
           <div class="body" id="t-cargo" aria-live="off"></div>
-          <div class="clock"><span class="n" id="c-cargo">9.64s</span><span class="l">63 compiled</span></div>
+          <div class="legend" hidden><span><i style="background:#8A94A6"></i>build</span><span><i style="background:#C5CCD8"></i>edit + rebuild</span></div>
+          <div class="clock"><span class="n" id="c-cargo">9.64s</span><span class="l" id="l-cargo">63 compiled</span></div>
         </div>
         <div class="term sakofa">
-          <div class="bar"><span><b>sakofa build</b> · ~/rg-2</span><span>shared cache</span></div>
+          <div class="bar"><span id="bar-sakofa"><b>sakofa build</b> · ~/rg-2</span><span>shared cache</span></div>
           <div class="meter"><i id="m-sakofa"></i></div>
           <div class="body" id="t-sakofa" aria-live="off"></div>
-          <div class="clock"><span class="n" id="c-sakofa">0.30s</span><span class="l">61 restored · 2 run</span></div>
+          <div class="legend" hidden><span><i style="background:var(--tide)"></i>build</span><span><i style="background:var(--tide-light)"></i>edit + rebuild</span></div>
+          <div class="clock"><span class="n" id="c-sakofa">0.30s</span><span class="l" id="l-sakofa">61 restored · 2 run</span></div>
         </div>
       </div>
       <div class="race-foot">
-        <p>Replayed at real speed from <code style="background:transparent;border-color:var(--band-line);color:var(--band-fg)">scripts/bench.sh</code> medians on an 8-thread Linux machine. The output lines are what each tool prints.</p>
-        <button class="replay" type="button" id="replay">Replay at real speed</button>
+        <p id="race-foot">Replayed from <code style="background:transparent;border-color:var(--band-line);color:var(--band-fg)">scripts/bench.sh</code> medians on an 8-thread Linux machine. The output lines are what each tool prints.</p>
+        <button class="replay" type="button" id="replay">Replay</button>
       </div>
     </div>
   </section>
 
   <section class="block" id="numbers" aria-labelledby="numbers-h">
     <div class="wrap">
-      <p class="eyebrow">Measured on ripgrep</p>
+      <p class="eyebrow">Measured on bottom and ripgrep</p>
       <h2 id="numbers-h">Where it's faster, and where it isn't</h2>
       <p class="lead read">sakofa makes repeat compiles disappear. It doesn't make a single compile faster, and the table says so, next to the other tools.</p>
       <div class="tablebox">
         <table class="moments">
-          <thead><tr><th>Moment</th><th class="num">cargo</th><th class="num">sccache</th><th class="num">kache</th><th class="num">sakofa</th><th>vs cargo</th></tr></thead>
+          <thead><tr><th>5 agents on bottom</th><th class="num">cargo</th><th class="num">sccache</th><th class="num">kache</th><th class="num">sakofa</th><th>vs cargo</th></tr></thead>
+          <tbody>
+            <tr><td>All five done: build, one-line edit, build</td><td class="num">508 s</td><td class="num">222 s</td><td class="num">44.7 s</td><td class="num win">4.3 s</td><td><span class="verdict fast">118× faster</span></td></tr>
+            <tr><td>The edit and rebuild alone, per agent</td><td class="num">2.1 s</td><td class="num win">0.9 s</td><td class="num">6.1 s</td><td class="num">2.6 s</td><td><span class="verdict tie">24% slower</span></td></tr>
+            <tr><td>Disk: main checkout, five worktrees, cache</td><td class="num">6.7 GB</td><td class="num">6.9 GB</td><td class="num">6.1 GB</td><td class="num win">3.7 GB</td><td><span class="verdict fast">45% less</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">One run of <code>scripts/fleet.sh</code>: five <code>git worktree add</code> checkouts started together after the main checkout was built (108 s with every tool). Same 8-thread Linux machine as below.</p>
+      <div class="tablebox">
+        <table class="moments">
+          <thead><tr><th>1 worktree on ripgrep</th><th class="num">cargo</th><th class="num">sccache</th><th class="num">kache</th><th class="num">sakofa</th><th>vs cargo</th></tr></thead>
           <tbody>
             <tr><td>New worktree or fresh clone of code built before</td><td class="num">9.64 s</td><td class="num">4.85 s</td><td class="num">0.56 s</td><td class="num win">0.30 s</td><td><span class="verdict fast">33× faster</span></td></tr>
             <tr><td>Nothing changed</td><td class="num">0.050 s</td><td class="num">0.051 s</td><td class="num">0.051 s</td><td class="num win">0.014 s</td><td><span class="verdict fast">3.6× faster</span></td></tr>
@@ -403,68 +446,146 @@ anything already compiled in another worktree.</pre>
     'grep-regex v0.1.15','ignore v0.4.35','grep-searcher v0.1.18','grep-cli v0.1.13','grep-printer v0.3.2',
     'grep v0.4.2','ripgrep v16.0.0'];
   var CARGO = 9.64, SAKOFA = 0.30;
-  var tc = document.getElementById('t-cargo'), tg = document.getElementById('t-sakofa');
-  var cc = document.getElementById('c-cargo'), cg = document.getElementById('c-sakofa');
-  var mc = document.getElementById('m-cargo'), mg = document.getElementById('m-sakofa');
-  var btn = document.getElementById('replay');
+  // Fleet: scripts/fleet.sh on bottom @e77a635, 5 agents, one run; per agent [first build, build + edit + build] in seconds.
+  var FLEET = {
+    cargo:  [[505.77, 507.89], [506.33, 507.91], [506.11, 507.90], [505.76, 507.87], [505.22, 507.94]], cargoWall: 507.96,
+    sakofa: [[1.67, 4.29], [1.45, 3.81], [1.59, 4.18], [1.45, 4.09], [1.52, 4.16]], sakofaWall: 4.31
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var tc = $('t-cargo'), tg = $('t-sakofa'), cc = $('c-cargo'), cg = $('c-sakofa');
+  var mc = $('m-cargo'), mg = $('m-sakofa'), btn = $('replay');
+  var code = function (s) { return '<code style="background:transparent;border-color:var(--band-line);color:var(--band-fg)">' + s + '</code>'; };
+  var COPY = {
+    one: {
+      eyebrow: 'git worktree add ../rg-2', title: 'A new worktree, built in 0.3 seconds',
+      sub: 'Same machine, same commit, empty ' + code('target/') + '. cargo compiles all 63 units again. sakofa finds every crate already built in the first worktree, checks the hashes and restores it. Only two build scripts run.',
+      barC: '<b>cargo build</b> · ~/rg-2', barS: '<b>sakofa build</b> · ~/rg-2',
+      lC: '63 compiled', lS: '61 restored · 2 run',
+      foot: 'Replayed from ' + code('scripts/bench.sh') + ' medians on an 8-thread Linux machine. The output lines are what each tool prints.'
+    },
+    fleet: {
+      eyebrow: '5 agents · 5 × git worktree add', title: 'Five agents, ready in 4.3 seconds',
+      sub: 'Five agents start at once, each in its own worktree of bottom, a Rust system monitor. Each one builds, edits a line and builds again. With cargo, five worktrees are five full builds fighting for the same cores: eight and a half minutes. With sakofa, they restore what your main checkout already built.',
+      barC: '<b>cargo</b> · 5 agents', barS: '<b>sakofa</b> · 5 agents',
+      lC: 'all 5 agents ready', lS: 'all 5 agents ready',
+      foot: 'Replayed from one run of ' + code('scripts/fleet.sh') + ' on an 8-thread Linux machine; the main checkout is already built for both. The lighter segment is the edit and rebuild: 2.6 s with sakofa, 2.1 s with cargo. sccache: 222 s. kache: 44.7 s.'
+    }
+  };
+  var mode = 'fleet', speed = 1, raf = 0, playing = false;
 
   function line(el, html) {
     var d = document.createElement('div'); d.innerHTML = html; el.appendChild(d);
     while (el.children.length > 40) el.removeChild(el.firstChild);
   }
-  function cargoLines(n) {
-    tc.innerHTML = '';
-    for (var i = 0; i < n; i++) line(tc, '<span class="s">   Compiling</span> ' + crates[i]);
+  var S_LINES = [
+    '<span class="sakofa-s">   Compiling</span> encoding_rs v0.8.44 <span class="dim">(build script)</span>',
+    '<span class="sakofa-s">   Compiling</span> ripgrep v16.0.0 <span class="dim">(build script)</span>'
+  ];
+  function finished(cls, s) { return '<span class="' + cls + '">    Finished</span> `dev` profile [unoptimized + debuginfo] target(s) in ' + s + 's'; }
+
+  // ---- 1 worktree: the real ripgrep crate list, timed to the medians ----
+  function oneFrame(t) {
+    var want = Math.min(crates.length, Math.floor((t / CARGO) * crates.length) + 1);
+    while (tc.children.length < want && tc.dataset.n < want) { line(tc, '<span class="s">   Compiling</span> ' + crates[+tc.dataset.n]); tc.dataset.n = +tc.dataset.n + 1; }
+    cc.textContent = Math.min(t, CARGO).toFixed(2) + 's';
+    mc.style.transform = 'scaleX(' + Math.min(1, t / CARGO) + ')';
+    cg.textContent = Math.min(t, SAKOFA).toFixed(2) + 's';
+    mg.style.transform = 'scaleX(' + Math.min(1, t / SAKOFA) + ')';
+    if (t > 0.05 && !tg.children.length) S_LINES.forEach(function (l) { line(tg, l); });
+    if (t >= SAKOFA && tg.children.length === 2) {
+      line(tg, '<span class="dim">     61 units restored from cache, hashes verified</span>');
+      line(tg, finished('sakofa-s', '0.30'));
+      line(tg, '<span class="dim">$ sakofa test   <span style="color:var(--tide)"># the agent is already running tests</span></span>');
+    }
+    if (t >= CARGO) { line(tc, finished('s', '9.64')); return false; }
+    return true;
   }
-  function finalState() {
-    cargoLines(crates.length);
-    line(tc, '<span class="s">    Finished</span> `dev` profile [unoptimized + debuginfo] target(s) in 9.64s');
-    tg.innerHTML = '';
-    line(tg, '<span class="sakofa-s">   Compiling</span> encoding_rs v0.8.44 <span class="dim">(build script)</span>');
-    line(tg, '<span class="sakofa-s">   Compiling</span> ripgrep v16.0.0 <span class="dim">(build script)</span>');
-    line(tg, '<span class="dim">     61 units restored from cache, hashes verified</span>');
-    line(tg, '<span class="sakofa-s">    Finished</span> `dev` profile [unoptimized + debuginfo] target(s) in 0.30s');
-    cc.textContent = '9.64s'; cg.textContent = '0.30s';
-    mc.style.transform = 'scaleX(1)'; mg.style.transform = 'scaleX(1)';
+  function oneReset() { tc.innerHTML = ''; tg.innerHTML = ''; tc.dataset.n = 0; }
+  function oneFinal() {
+    oneReset();
+    for (var i = 0; i < crates.length; i++) line(tc, '<span class="s">   Compiling</span> ' + crates[i]);
+    tc.dataset.n = crates.length; oneFrame(1e9);
   }
-  finalState();
+
+  // ---- 5 agents: per-agent bars on one time scale ----
+  var rows = { cargo: [], sakofa: [] };
+  var SCALE = function () { return Math.max.apply(null, FLEET.cargo.map(function (a) { return a[1]; })) || 1; };
+  function fleetReset() {
+    ['cargo', 'sakofa'].forEach(function (k) {
+      var el = k === 'cargo' ? tc : tg; el.innerHTML = ''; rows[k] = [];
+      FLEET[k].forEach(function (_, i) {
+        var d = document.createElement('div'); d.className = 'agent';
+        d.innerHTML = '<span class="who">agent-' + (i + 1) + '</span><span class="track"><i class="b"></i><i class="e"></i></span><span class="t">0.0s</span>';
+        el.appendChild(d); rows[k].push(d);
+      });
+    });
+  }
+  function fleetFrame(t) {
+    var sc = SCALE(), more = false;
+    ['cargo', 'sakofa'].forEach(function (k) {
+      FLEET[k].forEach(function (a, i) {
+        var r = rows[k][i], b = Math.min(t, a[0]), e = Math.max(0, Math.min(t, a[1]) - a[0]);
+        r.querySelector('.b').style.width = (100 * b / sc) + '%';
+        r.querySelector('.e').style.width = (100 * e / sc) + '%';
+        r.querySelector('.t').textContent = (t >= a[1] ? '✓ ' : '') + Math.min(t, a[1]).toFixed(1) + 's';
+        r.classList.toggle('done', t >= a[1]);
+        if (t < a[1]) more = true;
+      });
+      var wall = FLEET[k + 'Wall'], n = k === 'cargo' ? cc : cg, m = k === 'cargo' ? mc : mg;
+      var left = FLEET[k].filter(function (a) { return t < a[1]; }).length;
+      $(k === 'cargo' ? 'l-cargo' : 'l-sakofa').textContent = left ? left + ' of 5 agents still building' : 'all 5 agents ready';
+      n.textContent = Math.min(t, wall).toFixed(1) + 's';
+      m.style.transform = 'scaleX(' + Math.min(1, t / wall) + ')';
+    });
+    return more;
+  }
+  function fleetFinal() { fleetReset(); fleetFrame(1e9); }
+
+  function setMode(m) {
+    cancelAnimationFrame(raf); mode = m; var c = COPY[m];
+    $('race-eyebrow').textContent = c.eyebrow; $('race-h').textContent = c.title; $('race-sub').innerHTML = c.sub;
+    $('bar-cargo').innerHTML = c.barC; $('bar-sakofa').innerHTML = c.barS;
+    $('l-cargo').textContent = c.lC; $('l-sakofa').textContent = c.lS; $('race-foot').innerHTML = c.foot;
+    document.querySelectorAll('.legend').forEach(function (l) { l.hidden = m !== 'fleet'; });
+    document.querySelectorAll('[data-mode]').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.mode === m); });
+    stop();
+    (m === 'one' ? oneFinal : fleetFinal)();
+  }
+  function play() {
+    cancelAnimationFrame(raf);
+    (mode === 'one' ? oneReset : fleetReset)();
+    mc.style.transform = mg.style.transform = 'scaleX(0)';
+    playing = true; btn.textContent = 'Skip to end';
+    var t0 = performance.now(), frame = mode === 'one' ? oneFrame : fleetFrame;
+    (function tick(now) {
+      if (frame((now - t0) / 1000 * speed)) raf = requestAnimationFrame(tick);
+      else stop();
+    })(t0);
+  }
+  function stop() { cancelAnimationFrame(raf); playing = false; btn.textContent = 'Replay'; }
+  function skip() { stop(); (mode === 'one' ? oneFinal : fleetFinal)(); }
+
+  document.querySelectorAll('[data-mode]').forEach(function (b) {
+    b.addEventListener('click', function () { if (b.dataset.mode !== mode) { setMode(b.dataset.mode); if (!reduce) play(); } });
+  });
+  document.querySelectorAll('[data-speed]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      speed = +b.dataset.speed;
+      document.querySelectorAll('[data-speed]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      if (!reduce) play();
+    });
+  });
+  btn.addEventListener('click', function () { playing ? skip() : play(); });
 
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce) { btn.hidden = true; return; }
-
-  btn.addEventListener('click', function () {
-    btn.disabled = true;
-    tc.innerHTML = ''; tg.innerHTML = '';
-    mc.style.transform = 'scaleX(0)'; mg.style.transform = 'scaleX(0)';
-    var t0 = performance.now(), shown = 0, sakofaDone = false;
-    function tick(now) {
-      var t = (now - t0) / 1000;
-      // cargo: crates appear over the build, final binary last.
-      var want = Math.min(crates.length, Math.floor((t / CARGO) * crates.length) + 1);
-      while (shown < want) { line(tc, '<span class="s">   Compiling</span> ' + crates[shown]); shown++; }
-      cc.textContent = Math.min(t, CARGO).toFixed(2) + 's';
-      mc.style.transform = 'scaleX(' + Math.min(1, t / CARGO) + ')';
-      if (!sakofaDone) {
-        cg.textContent = Math.min(t, SAKOFA).toFixed(2) + 's';
-        mg.style.transform = 'scaleX(' + Math.min(1, t / SAKOFA) + ')';
-        if (t > 0.05 && !tg.children.length) {
-          line(tg, '<span class="sakofa-s">   Compiling</span> encoding_rs v0.8.44 <span class="dim">(build script)</span>');
-          line(tg, '<span class="sakofa-s">   Compiling</span> ripgrep v16.0.0 <span class="dim">(build script)</span>');
-        }
-        if (t >= SAKOFA) {
-          sakofaDone = true;
-          line(tg, '<span class="dim">     61 units restored from cache, hashes verified</span>');
-          line(tg, '<span class="sakofa-s">    Finished</span> `dev` profile [unoptimized + debuginfo] target(s) in 0.30s');
-          line(tg, '<span class="dim">$ sakofa test   <span style="color:var(--tide)"># the agent is already running tests</span></span>');
-        }
-      }
-      if (t < CARGO) { requestAnimationFrame(tick); }
-      else {
-        line(tc, '<span class="s">    Finished</span> `dev` profile [unoptimized + debuginfo] target(s) in 9.64s');
-        cc.textContent = '9.64s'; btn.disabled = false; btn.textContent = 'Replay again';
-      }
-    }
-    requestAnimationFrame(tick);
-  });
+  setMode('fleet');
+  if (reduce) { btn.hidden = true; document.querySelector('[aria-label="Playback speed"]').hidden = true; return; }
+  // Play once when the race first scrolls into view.
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); play(); }
+    }, { threshold: 0.45 });
+    io.observe(document.querySelector('.race'));
+  }
 })();
 </script>

@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<h3 align="center">Compile each crate once. Reuse it everywhere.</h3>
+<h3 align="center">Every new worktree starts already built.</h3>
 
 <p align="center">
   A drop-in for Rust's <code>cargo build · check · test · run</code>.<br>
@@ -21,13 +21,24 @@
 
 ---
 
-You run `git worktree add` to try something on the side. It is the same commit you built ten
-minutes ago, one folder over, and cargo compiles all of it again: ten seconds on ripgrep, three
-minutes on nushell, six on typst.
+Coding agents work in parallel, one `git worktree` each. cargo compiles every one of them from
+scratch, so five agents means five full builds fighting for the same cores.
 
 In Akan, *Sankofa* means "go back and fetch it." **sakofa** (*sah-KOH-fah*; the name also carries
-Sanskrit *sakṛt*, "once") fetches every crate your machine, or your team's cache, already built
-from exactly the same inputs. If it isn't sure, it runs cargo.
+Sanskrit *sakṛt*, "once") compiles each crate once and fetches it into every worktree, branch
+switch or fresh clone that needs it, when every input matches. If it isn't sure, it runs cargo.
+
+Five agents on [bottom](https://github.com/ClementTsang/bottom), each in a new worktree: build,
+one-line edit, build ([`scripts/fleet.sh`](scripts/fleet.sh), one run, 8 threads,
+[details](docs/fleet.md)):
+
+| 5 agents | cargo | sccache | kache | sakofa |
+|---|---|---|---|---|
+| all five done | 508 s | 222 s | 44.7 s | **4.3 s** |
+| edit + rebuild, per agent | 2.1 s | **0.9 s** | 6.1 s | 2.6 s |
+| disk: main + 5 worktrees + cache | 6.7 GB | 6.9 GB | 6.1 GB | **3.7 GB** |
+
+One new worktree, first build (`scripts/h2h.sh`):
 
 | new worktree, first build | cargo | sccache | kache | sakofa |
 |---|---|---|---|---|

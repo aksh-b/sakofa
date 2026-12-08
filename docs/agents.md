@@ -9,6 +9,10 @@ sakofa removes that cost. A worktree's first build restores every crate whose in
 in the machine-wide cache, verified by hashing every file rustc read. It compiles only what the
 task actually changed.
 
+Five agents started together on bottom, each building, editing a line and building again
+([`docs/fleet.md`](fleet.md)): **508 s with cargo, 4.3 s with sakofa**, on 3.7 GB of disk instead
+of 6.7 GB. sccache: 222 s. kache: 44.7 s.
+
 | ripgrep, 8 threads | cargo | sakofa |
 |---|---|---|
 | first build in a new worktree | 9.7 s | 0.26 s |

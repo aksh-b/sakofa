@@ -28,7 +28,8 @@ launch posts, social card, `sakofa --about`) opens with the same three beats, in
 2. **The turn** (the name is the fix):
    > In Akan, *Sankofa* means "go back and fetch it." sakofa does that for Rust.
 3. **The proof** (one number, right away):
-   > New ripgrep worktree: 9.6 s with cargo, 0.30 s with sakofa. Unsure? It just runs cargo.
+   > Five agents on bottom: 8.5 minutes with cargo, 4.3 seconds with sakofa. Unsure? It just
+   > runs cargo.
 
 Features, design, limits and configuration come after, never before. Rules:
 
@@ -40,16 +41,25 @@ Features, design, limits and configuration come after, never before. Rules:
 
 ## Tagline
 
-> **Compile each crate once. Reuse it everywhere.**
+> **Every new worktree starts already built.**
 
-It says what the tool does in one line, and "once" echoes the Sanskrit half of the name (*sakṛt*). Use it as the headline everywhere; the Akan meaning goes in the first paragraph.
+It names the outcome people feel (an agent, a branch or a clone that is ready instantly), not the
+mechanism. Use it as the headline everywhere; the Akan meaning goes in the first paragraph.
+
+How it works, in one line (subhead, or where the outcome is already clear):
+*Compile each crate once. Reuse it everywhere.* "Once" echoes the Sanskrit half of the name
+(*sakṛt*).
+
+Audience: people running several coding agents, branches or worktrees on one Rust repo. Say
+"agents" and "worktrees", the concrete things; avoid buzzwords such as "software factory".
 
 Second line (the trust promise): *Restored only when every input matches, verified by content
 hash. Unsure? It just runs cargo.*
 
 Short form for badges and bios: *Built once. Fetched after. Never rebuilt.*
 
-Retired: "Never compile the same code twice." (accurate, but a feature, not a picture).
+Retired: "Never compile the same code twice." (a feature, not a picture); "Compile each crate
+once. Reuse it everywhere." as the headline (now the how-it-works line).
 
 The brand is **reuse you can trust**, not raw speed. sakofa does not make a single compile
 faster; it makes repeat compiles disappear (new worktrees, branch switches, CI, other projects).

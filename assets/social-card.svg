@@ -31,16 +31,15 @@
     </g>
   </g>
   <g font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
-    <text x="420" y="240" font-size="54" font-weight="700" fill="#F5F7FA">Compile each crate once.</text>
-    <text x="420" y="306" font-size="54" font-weight="700" fill="#2DD4BF">Reuse it everywhere.</text>
-    <text x="420" y="392" font-size="24" fill="#94A3B8">A cargo drop-in. Reused only when every input matches.</text>
-    <text x="420" y="424" font-size="24" fill="#94A3B8">Unsure? It just runs cargo.</text>
+    <text x="420" y="240" font-size="54" font-weight="700" fill="#F5F7FA">Every new worktree</text>
+    <text x="420" y="306" font-size="54" font-weight="700" fill="#2DD4BF">starts already built.</text>
+    <text x="420" y="392" font-size="24" fill="#94A3B8">A drop-in for Rust's cargo, for parallel agents.</text>
+    <text x="420" y="424" font-size="24" fill="#94A3B8">Reused only when every input matches.</text>
   </g>
   <g font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="24">
     <rect x="110" y="476" width="1060" height="96" rx="14" fill="#121829" stroke="#1F2740"/>
-    <text x="140" y="514" fill="#2DD4BF">~/rg-worktree-2 $</text>
-    <text x="400" y="514" fill="#F5F7FA">sakofa build</text>
-    <text x="140" y="552" fill="#94A3B8">Finished in 0.30s · 61 of 63 units restored</text>
-    <text x="1140" y="552" text-anchor="end" fill="#5EEAD4">cargo: 9.6s</text>
+    <text x="140" y="514" fill="#2DD4BF">5 agents · 5 worktrees · bottom</text>
+    <text x="140" y="552" fill="#94A3B8">all ready in 4.3s · 45% less disk</text>
+    <text x="1140" y="552" text-anchor="end" fill="#5EEAD4">cargo: 508s</text>
   </g>
 </svg>
