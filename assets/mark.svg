@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="sakofa">
+  <!-- sakofa mark: a solid crate (this build) with a check (verified by content hash) in front of a
+       dashed echo crate (the earlier build it is restored from): "never compile the same code twice". -->
+  <g transform="translate(9,7)">
+    <polygon points="21,39 64,14 107,39 107,89 64,114 21,89" transform="translate(-15,-12)" fill="none" stroke="#0F766E" stroke-width="3.5" stroke-dasharray="7 6" stroke-linejoin="round" stroke-linecap="round"/>
+    <polygon points="64,14 107,39 64,64 21,39" fill="#99F6E4"/>
+    <polygon points="21,39 64,64 64,114 21,89" fill="#2DD4BF"/>
+    <polygon points="64,64 107,39 107,89 64,114" fill="#0F766E"/>
+    <polyline points="73.5,84.5 82.1,93.5 98.4,63" fill="none" stroke="#F5F7FA" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

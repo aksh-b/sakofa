@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#151B2E" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="640" fill="#0B1020"/>
+  <rect width="1280" height="640" fill="url(#grid)"/>
+  <g transform="translate(70,96) scale(2.35)">
+    <g transform="translate(0,0)">
+    <polygon points="21,39 64,14 107,39 107,89 64,114 21,89" transform="translate(-15,-12)" fill="none" stroke="#5EEAD4" stroke-width="3.5" stroke-dasharray="7 6" stroke-linejoin="round" stroke-linecap="round"/>
+    <polygon points="64,14 107,39 64,64 21,39" fill="#99F6E4"/>
+    <polygon points="21,39 64,64 64,114 21,89" fill="#2DD4BF"/>
+    <polygon points="64,64 107,39 107,89 64,114" fill="#0F766E"/>
+    <polyline points="73.5,84.5 82.1,93.5 98.4,63" fill="none" stroke="#0B1020" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  </g>
+  <g transform="translate(312,46) scale(0.78)">
+    <g fill="none" stroke="#F5F7FA" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M174 60 C170 55 164 54 157 54 C147 54 141 59 141 65.5 C141 72 147 74 157 76 C168 78 174 81 174 87.5 C174 94 168 98 157 98 C149 98 143 96 140 92"/>
+      <circle cx="212" cy="76" r="22"/>
+      <path d="M234 54 V98"/>
+      <path d="M262 30 V98"/>
+      <path d="M291 54 L264 81"/>
+      <path d="M273 73 L293 98"/>
+      <circle cx="332" cy="76" r="22"/>
+      <path d="M382 98 V45 Q382 30 397 30 Q403 30 407 33"/>
+      <path d="M368 56 H398"/>
+      <circle cx="444" cy="76" r="22"/>
+      <path d="M466 54 V98"/>
+    </g>
+  </g>
+  <g font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="420" y="240" font-size="54" font-weight="700" fill="#F5F7FA">Compile each crate once.</text>
+    <text x="420" y="306" font-size="54" font-weight="700" fill="#2DD4BF">Reuse it everywhere.</text>
+    <text x="420" y="392" font-size="24" fill="#94A3B8">A cargo drop-in. Reused only when every input matches.</text>
+    <text x="420" y="424" font-size="24" fill="#94A3B8">Unsure? It just runs cargo.</text>
+  </g>
+  <g font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="24">
+    <rect x="110" y="476" width="1060" height="96" rx="14" fill="#121829" stroke="#1F2740"/>
+    <text x="140" y="514" fill="#2DD4BF">~/rg-worktree-2 $</text>
+    <text x="400" y="514" fill="#F5F7FA">sakofa build</text>
+    <text x="140" y="552" fill="#94A3B8">Finished in 0.30s · 61 of 63 units restored</text>
+    <text x="1140" y="552" text-anchor="end" fill="#5EEAD4">cargo: 9.6s</text>
+  </g>
+</svg>

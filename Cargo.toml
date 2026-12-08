@@ -1,0 +1,17 @@
+[workspace]
+members = ["crates/sakofa"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/aksh-b/sakofa"
+
+# Disk is tight on the dev machine: no debuginfo in our own builds.
+[profile.dev]
+debug = 0
+
+[profile.release]
+debug = 0
+codegen-units = 4

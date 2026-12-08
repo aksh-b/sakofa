@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 486 140" role="img" aria-label="sakofa">
+  <g transform="translate(9,9)">
+    <polygon points="21,39 64,14 107,39 107,89 64,114 21,89" transform="translate(-15,-12)" fill="none" stroke="#0F766E" stroke-width="3.5" stroke-dasharray="7 6" stroke-linejoin="round" stroke-linecap="round"/>
+    <polygon points="64,14 107,39 64,64 21,39" fill="#99F6E4"/>
+    <polygon points="21,39 64,64 64,114 21,89" fill="#2DD4BF"/>
+    <polygon points="64,64 107,39 107,89 64,114" fill="#0F766E"/>
+    <polyline points="73.5,84.5 82.1,93.5 98.4,63" fill="none" stroke="#F5F7FA" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g fill="none" stroke="#0B1020" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M174 60 C170 55 164 54 157 54 C147 54 141 59 141 65.5 C141 72 147 74 157 76 C168 78 174 81 174 87.5 C174 94 168 98 157 98 C149 98 143 96 140 92"/>
+    <circle cx="212" cy="76" r="22"/>
+    <path d="M234 54 V98"/>
+    <path d="M262 30 V98"/>
+    <path d="M291 54 L264 81"/>
+    <path d="M273 73 L293 98"/>
+    <circle cx="332" cy="76" r="22"/>
+    <path d="M382 98 V45 Q382 30 397 30 Q403 30 407 33"/>
+    <path d="M368 56 H398"/>
+    <circle cx="444" cy="76" r="22"/>
+    <path d="M466 54 V98"/>
+  </g>
+</svg>

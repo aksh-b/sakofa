@@ -1,0 +1,21 @@
+# owner/repo            leaf file to edit for the "edit" scenario (relative to repo root)
+BurntSushi/ripgrep      crates/core/main.rs
+sharkdp/bat             src/bin/bat/main.rs
+sharkdp/fd              src/main.rs
+sharkdp/hyperfine       src/main.rs
+XAMPPRocky/tokei        src/main.rs
+ajeetdsouza/zoxide      src/main.rs
+casey/just              src/main.rs
+dandavison/delta        src/main.rs
+bootandy/dust           src/main.rs
+eza-community/eza       src/main.rs
+chmln/sd                sd-cli/src/main.rs
+tealdeer-rs/tealdeer    src/main.rs
+rust-lang/mdBook        src/main.rs
+ClementTsang/bottom     src/bin/main.rs
+starship/starship       src/main.rs
+typst/typst             crates/typst-cli/src/main.rs
+nextest-rs/nextest      cargo-nextest/src/main.rs
+Wilfred/difftastic      src/main.rs
+rust-lang/rustlings     src/main.rs
+nushell/nushell         crates/nu-command/src/lib.rs

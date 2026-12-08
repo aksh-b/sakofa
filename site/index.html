@@ -1,0 +1,467 @@
+<title>sakofa</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* Layout: one narrow reading column, broken by a full-bleed ink band holding the worktree race. */
+:root {
+  --paper: #F5F7FA;
+  --surface: #FFFFFF;
+  --ink: #0B1020;
+  --muted: #4A5468;
+  --line: #DCE3EC;
+  --tide: #2DD4BF;
+  --tide-deep: #0F766E;
+  --tide-light: #99F6E4;
+  --echo: #0F766E;
+  --check: #F5F7FA;
+  --band: #0B1020;
+  --band-fg: #F5F7FA;
+  --band-muted: #94A3B8;
+  --band-panel: #121829;
+  --band-line: #1F2740;
+  --tie: #8A94A6;
+  --font-ui: "Inter", "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0B1020; --surface: #111729; --ink: #F5F7FA; --muted: #A3AEC2; --line: #222B42;
+    --tide-deep: #5EEAD4; --echo: #5EEAD4; --check: #0B1020;
+    --band: #070A15; --band-panel: #10162A; --band-line: #1C2540; --tie: #7C879C;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0B1020; --surface: #111729; --ink: #F5F7FA; --muted: #A3AEC2; --line: #222B42;
+  --tide-deep: #5EEAD4; --echo: #5EEAD4; --check: #0B1020;
+  --band: #070A15; --band-panel: #10162A; --band-line: #1C2540; --tie: #7C879C;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--paper); color: var(--ink);
+  font: 400 17px/1.6 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 1040px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.read { max-width: 68ch; }
+h1, h2, h3 { text-wrap: balance; margin: 0; line-height: 1.1; letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.6rem, 3.2vw, 2.2rem); font-weight: 800; }
+h3 { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; }
+p { margin: 0; }
+a { color: var(--tide-deep); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--tide); outline-offset: 3px; border-radius: 4px; }
+code, pre, .mono { font-family: var(--font-mono); }
+code { font-size: 0.9em; background: var(--surface); border: 1px solid var(--line); border-radius: 5px; padding: 0.05em 0.35em; }
+.eyebrow { font: 600 0.75rem/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--tide-deep); }
+
+/* ---------- header ---------- */
+header.top { padding-block: 22px; }
+header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+.brand svg { width: 168px; height: auto; display: block; }
+nav { display: flex; gap: 22px; flex-wrap: wrap; font-size: 0.93rem; font-weight: 500; }
+nav a { color: var(--muted); text-decoration: none; }
+nav a:hover { color: var(--ink); }
+
+/* ---------- hero ---------- */
+.hero { padding-block: 48px 40px; }
+.hero h1 { font-size: clamp(2.3rem, 6.2vw, 4.1rem); font-weight: 800; letter-spacing: -0.035em; max-width: 17ch; }
+.hero h1 em { font-style: normal; color: var(--tide-deep); }
+.hero .lede { margin-top: 22px; font-size: 1.2rem; color: var(--muted); max-width: 54ch; }
+.install { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
+.cmd {
+  display: flex; align-items: center; gap: 14px; min-width: 0;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 10px 10px 10px 16px; font: 500 0.95rem var(--font-mono);
+}
+.cmd .p { color: var(--tide-deep); user-select: none; }
+.cmd span.t { overflow-x: auto; white-space: nowrap; }
+button.copy {
+  font: 600 0.8rem var(--font-ui); color: var(--ink); background: transparent;
+  border: 1px solid var(--line); border-radius: 7px; padding: 6px 10px; cursor: pointer; flex: none;
+}
+button.copy:hover { border-color: var(--tide-deep); }
+.hero .facts { margin-top: 18px; font-size: 0.9rem; color: var(--muted); }
+
+/* ---------- race band ---------- */
+.band { background: var(--band); color: var(--band-fg); padding-block: 56px; }
+.band h2 { color: var(--band-fg); }
+.band .sub { color: var(--band-muted); margin-top: 10px; max-width: 62ch; }
+.race { margin-top: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.term { background: var(--band-panel); border: 1px solid var(--band-line); border-radius: 12px; overflow: hidden; min-width: 0; display: flex; flex-direction: column; }
+.term .bar { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--band-line); font: 500 0.8rem var(--font-mono); color: var(--band-muted); }
+.term .bar b { color: var(--band-fg); font-weight: 700; }
+.term .body { font: 0.82rem/1.55 var(--font-mono); padding: 12px 14px; height: 15.5em; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+.term .body div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.term .s { color: #4ADE80; font-weight: 700; }
+.term .sakofa-s { color: var(--tide); font-weight: 700; }
+.term .dim { color: var(--band-muted); }
+.term .meter { height: 3px; background: var(--band-line); }
+.term .meter i { display: block; height: 100%; width: 100%; background: var(--tide); transform-origin: left; }
+.term.cargo .meter i { background: #8A94A6; }
+.term .clock { padding: 12px 14px 14px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; border-top: 1px solid var(--band-line); }
+.term .clock .n { font: 700 2rem/1 var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.term.sakofa .clock .n { color: var(--tide); }
+.term .clock .l { font-size: 0.8rem; color: var(--band-muted); text-align: right; }
+.race-foot { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+.race-foot p { color: var(--band-muted); font-size: 0.88rem; max-width: 62ch; }
+button.replay {
+  font: 700 0.92rem var(--font-ui); color: var(--band); background: var(--tide);
+  border: 0; border-radius: 9px; padding: 11px 18px; cursor: pointer;
+}
+button.replay:hover { filter: brightness(1.08); }
+button.replay:disabled { opacity: 0.6; cursor: default; }
+
+/* ---------- sections ---------- */
+section.block { padding-block: 64px 8px; }
+section.block > .wrap > * + * { margin-top: 18px; }
+.lead { color: var(--muted); font-size: 1.05rem; }
+
+table.moments { width: 100%; border-collapse: collapse; margin-top: 26px; font-size: 0.98rem; }
+.tablebox { overflow-x: auto; }
+table.moments th, table.moments td { text-align: left; padding: 13px 12px; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+table.moments th { font: 600 0.74rem var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+table.moments td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+table.moments th.num { text-align: right; }
+table.moments td.win { color: var(--tide-deep); font-weight: 700; }
+.verdict { display: inline-block; font: 700 0.72rem var(--font-mono); letter-spacing: 0.04em; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.verdict.fast { background: color-mix(in srgb, var(--tide) 22%, transparent); color: var(--tide-deep); }
+.verdict.tie { background: color-mix(in srgb, var(--tie) 20%, transparent); color: var(--muted); }
+.note { font-size: 0.85rem; color: var(--muted); margin-top: 12px; }
+
+/* how it works: the real lookup flow */
+.flow { margin-top: 28px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.step .k { font: 700 0.74rem var(--font-mono); color: var(--tide-deep); letter-spacing: 0.08em; }
+.step p { color: var(--muted); font-size: 0.93rem; }
+.step pre { margin: 0; font-size: 0.74rem; line-height: 1.5; color: var(--ink); background: var(--paper); border-radius: 7px; padding: 9px 10px; overflow-x: auto; }
+
+/* limits */
+.limits { margin-top: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 34px; }
+.limit { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: baseline; min-width: 0; }
+.limit .verdict { grid-row: span 2; }
+.limit p { grid-column: 2; color: var(--muted); font-size: 0.94rem; }
+
+/* fail-safe list */
+.fallbacks { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px; }
+.fallbacks span { font: 500 0.82rem var(--font-mono); border: 1px solid var(--line); border-radius: 7px; padding: 5px 9px; background: var(--surface); }
+
+/* agents */
+.agents { margin-top: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.panel p { color: var(--muted); font-size: 0.93rem; }
+.panel pre { margin: 0; font-size: 0.82rem; line-height: 1.6; background: var(--paper); border-radius: 8px; padding: 12px 14px; overflow-x: auto; }
+.panel pre .c { color: var(--muted); }
+.panel .row { display: flex; justify-content: flex-end; }
+
+footer { margin-top: 72px; border-top: 1px solid var(--line); padding-block: 28px 40px; color: var(--muted); font-size: 0.88rem; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 28px; justify-content: space-between; }
+
+@media (max-width: 860px) {
+  .flow { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 680px) {
+  .race, .limits, .agents, .flow { grid-template-columns: 1fr; }
+  .term .body { height: 11em; }
+  nav { gap: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; }
+}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="sakofa home">
+      <svg viewBox="0 0 486 140" role="img" aria-label="sakofa">
+        <g transform="translate(9,9)">
+          <polygon points="21,39 64,14 107,39 107,89 64,114 21,89" transform="translate(-15,-12)" fill="none" stroke="var(--echo)" stroke-width="3.5" stroke-dasharray="7 6" stroke-linejoin="round" stroke-linecap="round"/>
+          <polygon points="64,14 107,39 64,64 21,39" fill="#99F6E4"/>
+          <polygon points="21,39 64,64 64,114 21,89" fill="#2DD4BF"/>
+          <polygon points="64,64 107,39 107,89 64,114" fill="#0F766E"/>
+          <polyline points="73.5,84.5 82.1,93.5 98.4,63" fill="none" stroke="var(--check)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <g fill="none" stroke="var(--ink)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M174 60 C170 55 164 54 157 54 C147 54 141 59 141 65.5 C141 72 147 74 157 76 C168 78 174 81 174 87.5 C174 94 168 98 157 98 C149 98 143 96 140 92"/>
+          <circle cx="212" cy="76" r="22"/>
+          <path d="M234 54 V98"/>
+          <path d="M262 30 V98"/>
+          <path d="M291 54 L264 81"/>
+          <path d="M273 73 L293 98"/>
+          <circle cx="332" cy="76" r="22"/>
+          <path d="M382 98 V45 Q382 30 397 30 Q403 30 407 33"/>
+          <path d="M368 56 H398"/>
+          <circle cx="444" cy="76" r="22"/>
+          <path d="M466 54 V98"/>
+        </g>
+      </svg>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#numbers">Numbers</a>
+      <a href="#how">How it works</a>
+      <a href="#limits">Limits</a>
+      <a href="#agents">Agents</a>
+      <a href="#install">Install</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">A drop-in for cargo</p>
+      <h1 style="margin-top:16px">Compile each crate once. <em>Reuse it everywhere.</em></h1>
+      <p class="lede">You run <code>git worktree add</code> to try something on the side. It is the same commit you built ten minutes ago, one folder over, and cargo compiles all of it again: ten seconds on ripgrep, three minutes on nushell, six on typst.</p>
+      <p class="lede" style="margin-top:14px">In Akan, <em>Sankofa</em> means &ldquo;go back and fetch it.&rdquo; sakofa fetches every crate your machine, or your team's cache, already built from exactly the same inputs. If it isn't sure, it runs cargo.</p>
+      <div class="install" id="install">
+        <div class="cmd"><span class="p">$</span><span class="t" id="cmd1">cargo install --path crates/sakofa &amp;&amp; sakofa shim install</span><button class="copy" type="button" data-copy="cmd1">Copy</button></div>
+      </div>
+      <p class="facts">Linux and macOS natively · Windows passes straight through to cargo · stock rustc, no forked toolchain</p>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="race-h">
+    <div class="wrap">
+      <p class="eyebrow" style="color:var(--tide)">git worktree add ../rg-2</p>
+      <h2 id="race-h" style="margin-top:12px">A new worktree, built in 0.3 seconds</h2>
+      <p class="sub">Same machine, same commit, empty <code style="background:transparent;border-color:var(--band-line);color:var(--band-fg)">target/</code>. cargo compiles all 63 units again. sakofa finds every crate already built in the first worktree, checks the hashes and restores it. Only two build scripts run.</p>
+
+      <div class="race">
+        <div class="term cargo">
+          <div class="bar"><span><b>cargo build</b> · ~/rg-2</span><span>stock cargo 1.99</span></div>
+          <div class="meter"><i id="m-cargo"></i></div>
+          <div class="body" id="t-cargo" aria-live="off"></div>
+          <div class="clock"><span class="n" id="c-cargo">9.64s</span><span class="l">63 compiled</span></div>
+        </div>
+        <div class="term sakofa">
+          <div class="bar"><span><b>sakofa build</b> · ~/rg-2</span><span>shared cache</span></div>
+          <div class="meter"><i id="m-sakofa"></i></div>
+          <div class="body" id="t-sakofa" aria-live="off"></div>
+          <div class="clock"><span class="n" id="c-sakofa">0.30s</span><span class="l">61 restored · 2 run</span></div>
+        </div>
+      </div>
+      <div class="race-foot">
+        <p>Replayed at real speed from <code style="background:transparent;border-color:var(--band-line);color:var(--band-fg)">scripts/bench.sh</code> medians on an 8-thread Linux machine. The output lines are what each tool prints.</p>
+        <button class="replay" type="button" id="replay">Replay at real speed</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="numbers" aria-labelledby="numbers-h">
+    <div class="wrap">
+      <p class="eyebrow">Measured on ripgrep</p>
+      <h2 id="numbers-h">Where it's faster, and where it isn't</h2>
+      <p class="lead read">sakofa makes repeat compiles disappear. It doesn't make a single compile faster, and the table says so, next to the other tools.</p>
+      <div class="tablebox">
+        <table class="moments">
+          <thead><tr><th>Moment</th><th class="num">cargo</th><th class="num">sccache</th><th class="num">kache</th><th class="num">sakofa</th><th>vs cargo</th></tr></thead>
+          <tbody>
+            <tr><td>New worktree or fresh clone of code built before</td><td class="num">9.64 s</td><td class="num">4.85 s</td><td class="num">0.56 s</td><td class="num win">0.30 s</td><td><span class="verdict fast">33× faster</span></td></tr>
+            <tr><td>Nothing changed</td><td class="num">0.050 s</td><td class="num">0.051 s</td><td class="num">0.051 s</td><td class="num win">0.014 s</td><td><span class="verdict fast">3.6× faster</span></td></tr>
+            <tr><td>One-line edit in <code>main.rs</code></td><td class="num">0.523 s</td><td class="num">0.553 s</td><td class="num">2.50 s</td><td class="num win">0.521 s</td><td><span class="verdict tie">tie</span></td></tr>
+            <tr><td>Cold build of code nobody has built</td><td class="num win">9.75 s</td><td class="num">11.98 s</td><td class="num">9.79 s</td><td class="num">10.26 s</td><td><span class="verdict tie">5% slower</span></td></tr>
+            <tr><td>Disk for two checkouts plus caches</td><td class="num">792 MB</td><td class="num">831 MB</td><td class="num win">671 MB</td><td class="num">845 MB</td><td><span class="verdict tie">7% more</span></td></tr>
+            <tr><td>Edit seconds after a restore, before the prewarm finishes</td><td class="num">0.74 s</td><td class="num win">0.71 s</td><td class="num">2.54 s</td><td class="num">2.60 s</td><td><span class="verdict tie">3.5× slower</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Median of 3 runs, dev profile, 8-thread Linux machine; the last row is from <code>scripts/h2h.sh</code>, the rest from the scoreboard. All 504 ripgrep tests give identical results under sakofa and cargo. Across 20 popular repositories, medians vs cargo: new worktree 40×, no-op 4.0×, one-line edit 1.09×, disk 1.27× smaller, cold 0.97×. vs sccache: new worktree 13×. vs kache: new worktree 1.8×, edit 3.5×. Native on 19 of 20. Where sakofa loses: kache restores a new worktree faster on starship and difftastic (starship embeds its build time in a source file, so its own crate always recompiles, as with cargo); edits are 30% slower than cargo on typst; and nushell, starship and typst use more disk than cargo.</p>
+    </div>
+  </section>
+
+  <section class="block" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <p class="eyebrow">How it works</p>
+      <h2 id="how-h">A crate is reused only when every input matches</h2>
+      <p class="lead read">cargo still decides what to build: sakofa asks it for the exact unit graph, so features, profiles and dependency resolution are cargo's own. For each crate in that graph, sakofa runs this lookup before calling rustc.</p>
+      <div class="flow">
+        <div class="step">
+          <span class="k">1 · KEY</span>
+          <h3>Hash the invocation</h3>
+          <p>The full rustc command and env, the compiler version, and the content keys of every dependency. Paths are normalized, so other worktrees match.</p>
+          <pre>key = blake3(rustc -vV,
+  argv, env,
+  dep content keys)</pre>
+        </div>
+        <div class="step">
+          <span class="k">2 · CANDIDATES</span>
+          <h3>Find earlier builds</h3>
+          <p>Each key lists up to four earlier builds, with the exact files rustc read, taken from its own dep-info.</p>
+          <pre>src/lib.rs     9f3a…
+src/search.rs  c071…
+OUT_DIR/gen.rs 52be…</pre>
+        </div>
+        <div class="step">
+          <span class="k">3 · VERIFY</span>
+          <h3>Check every file</h3>
+          <p>A candidate hits only if every file hashes the same here, and every env var it read (<code>option_env!</code>, <code>rerun-if-env-changed</code>) matches.</p>
+          <pre>include_str!  ✓
+#[path] mods  ✓
+generated     ✓</pre>
+        </div>
+        <div class="step">
+          <span class="k">4 · RESTORE</span>
+          <h3>Hardlink, or compile</h3>
+          <p>A hit is hardlinked into <code>target/</code>, so N worktrees cost about one. A miss runs rustc and stores the result for next time.</p>
+          <pre>61 from cache
+ 2 built
+Finished in 0.30s</pre>
+        </div>
+      </div>
+      <p class="note">A change anywhere invalidates everything downstream, because each crate's key includes its dependencies' content keys. A source edited while rustc runs disables cache writes for that build.</p>
+    </div>
+  </section>
+
+  <section class="block" id="limits" aria-labelledby="limits-h">
+    <div class="wrap">
+      <p class="eyebrow">Limits</p>
+      <h2 id="limits-h">Where sakofa doesn't help</h2>
+      <div class="limits">
+        <div class="limit"><span class="verdict tie">tie</span><h3>Your edit-compile loop</h3><p>Same rustc, same incremental state. A fresh edit costs what it costs with cargo. mold or wild is used automatically when installed.</p></div>
+        <div class="limit"><span class="verdict tie">tie</span><h3>Truly cold builds</h3><p>Code nobody has built before still has to be compiled. Median 0.97× cargo: about 3% slower for the hashing and cache writes.</p></div>
+        <div class="limit"><span class="verdict tie">slower, briefly</span><h3>Edits right after a restore</h3><p>rustc's incremental state can't move between checkouts, so sakofa rebuilds it in the background at idle priority, pausing whenever you build. Until it finishes, an edit compiles the crate in full: ripgrep 0.74 s → 2.6 s right away, a tie 20 s later. On big workspaces it takes longer: the first library edit is 2–3× cargo on nushell and typst (kache pays the same), and typst is still slower 20 s after a restore.</p></div>
+        <div class="limit"><span class="verdict tie">cargo</span><h3>Anything sakofa can't reproduce exactly</h3><p>It hands the whole command to the real cargo. Run with <code>SAKOFA_LOG=1</code> to see why.</p></div>
+      </div>
+      <h3 style="margin-top:34px">Handed to cargo, unchanged</h3>
+      <div class="fallbacks" aria-label="Situations sakofa hands to cargo">
+        <span>--target (cross)</span><span>lto</span><span>RUSTC_WRAPPER</span><span>--message-format</span><span>-Z flags</span><span>custom profiles</span><span>[target] config for this host</span><span>[env] config</span><span>cargo clippy / fmt / add / publish</span><span>Windows</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="agents" aria-labelledby="agents-h">
+    <div class="wrap">
+      <p class="eyebrow">Agents and worktrees</p>
+      <h2 id="agents-h">New agent worktrees skip the rebuild</h2>
+      <p class="lead read">Coding agents give each task its own worktree, and with cargo each one compiles the whole project before the first test runs. With sakofa, a new worktree compiles only what the task changed.</p>
+      <div class="agents">
+        <div class="panel">
+          <h3>Shim <code>cargo</code> once</h3>
+          <p>Agents call <code>cargo build</code> and <code>cargo test</code> themselves. With the shim first in PATH they get sakofa without any prompt changes. Everything else reaches the real cargo.</p>
+<pre id="shim"><span class="c"># once per machine</span>
+sakofa shim install ~/.local/bin
+export PATH="$HOME/.local/bin:$PATH"</pre>
+          <div class="row"><button class="copy" type="button" data-copy="shim">Copy</button></div>
+        </div>
+        <div class="panel">
+          <h3>Or tell the agent</h3>
+          <p>If you'd rather not shadow cargo, add this to <code>CLAUDE.md</code>, <code>AGENTS.md</code> or your editor's rules file.</p>
+<pre id="rules">## Building
+Use `sakofa` instead of `cargo` for build,
+check, test and run (same flags). It restores
+anything already compiled in another worktree.</pre>
+          <div class="row"><button class="copy" type="button" data-copy="rules">Copy</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>sakofa 0.1 · MIT OR Apache-2.0 · an independent project that works with cargo</span>
+    <span>Numbers reproducible with <code>scripts/bench.sh</code></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // Copy buttons: clipboard inside the click handler, selection as the fallback.
+  document.querySelectorAll('button.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var el = document.getElementById(btn.dataset.copy);
+      var text = el.innerText;
+      var done = function (label) { btn.textContent = label; setTimeout(function () { btn.textContent = 'Copy'; }, 1600); };
+      var select = function () {
+        var r = document.createRange(); r.selectNodeContents(el);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); done('Selected');
+      };
+      try {
+        navigator.clipboard.writeText(text).then(function () { done('Copied'); }, select);
+      } catch (e) { select(); }
+    });
+  });
+
+  // Worktree race: real ripgrep crates, timed to the measured medians.
+  // ripgrep's real dependency set (cargo tree), in a plausible build order.
+  var crates = ['cfg-if v1.0.5','memchr v2.8.3','libc v0.2.191','log v0.4.35','itoa v1.0.19','serde_core v1.0.229',
+    'same-file v1.0.6','scopeguard v1.2.0','termcolor v1.4.1','lexopt v0.3.2','textwrap v0.16.4','anyhow v1.0.104',
+    'simdutf8 v0.1.5','core_detect v1.0.0','rustversion v1.0.23','multiversion_no_op v1.0.0','zmij v1.0.23',
+    'regex-syntax v0.8.12','aho-corasick v1.1.5','encoding_rs v0.8.44','walkdir v2.5.1','memmap2 v0.9.12',
+    'crossbeam-utils v0.8.23','serde v1.0.229','serde_json v1.0.154','regex-automata v0.4.19','bstr v1.14.0',
+    'crossbeam-epoch v0.9.21','encoding_rs_io v0.1.8','crossbeam-deque v0.8.8','globset v0.4.22','grep-matcher v0.1.10',
+    'grep-regex v0.1.15','ignore v0.4.35','grep-searcher v0.1.18','grep-cli v0.1.13','grep-printer v0.3.2',
+    'grep v0.4.2','ripgrep v16.0.0'];
+  var CARGO = 9.64, SAKOFA = 0.30;
+  var tc = document.getElementById('t-cargo'), tg = document.getElementById('t-sakofa');
+  var cc = document.getElementById('c-cargo'), cg = document.getElementById('c-sakofa');
+  var mc = document.getElementById('m-cargo'), mg = document.getElementById('m-sakofa');
+  var btn = document.getElementById('replay');
+
+  function line(el, html) {
+    var d = document.createElement('div'); d.innerHTML = html; el.appendChild(d);
+    while (el.children.length > 40) el.removeChild(el.firstChild);
+  }
+  function cargoLines(n) {
+    tc.innerHTML = '';
+    for (var i = 0; i < n; i++) line(tc, '<span class="s">   Compiling</span> ' + crates[i]);
+  }
+  function finalState() {
+    cargoLines(crates.length);
+    line(tc, '<span class="s">    Finished</span> `dev` profile [unoptimized + debuginfo] target(s) in 9.64s');
+    tg.innerHTML = '';
+    line(tg, '<span class="sakofa-s">   Compiling</span> encoding_rs v0.8.44 <span class="dim">(build script)</span>');
+    line(tg, '<span class="sakofa-s">   Compiling</span> ripgrep v16.0.0 <span class="dim">(build script)</span>');
+    line(tg, '<span class="dim">     61 units restored from cache, hashes verified</span>');
+    line(tg, '<span class="sakofa-s">    Finished</span> `dev` profile [unoptimized + debuginfo] target(s) in 0.30s');
+    cc.textContent = '9.64s'; cg.textContent = '0.30s';
+    mc.style.transform = 'scaleX(1)'; mg.style.transform = 'scaleX(1)';
+  }
+  finalState();
+
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) { btn.hidden = true; return; }
+
+  btn.addEventListener('click', function () {
+    btn.disabled = true;
+    tc.innerHTML = ''; tg.innerHTML = '';
+    mc.style.transform = 'scaleX(0)'; mg.style.transform = 'scaleX(0)';
+    var t0 = performance.now(), shown = 0, sakofaDone = false;
+    function tick(now) {
+      var t = (now - t0) / 1000;
+      // cargo: crates appear over the build, final binary last.
+      var want = Math.min(crates.length, Math.floor((t / CARGO) * crates.length) + 1);
+      while (shown < want) { line(tc, '<span class="s">   Compiling</span> ' + crates[shown]); shown++; }
+      cc.textContent = Math.min(t, CARGO).toFixed(2) + 's';
+      mc.style.transform = 'scaleX(' + Math.min(1, t / CARGO) + ')';
+      if (!sakofaDone) {
+        cg.textContent = Math.min(t, SAKOFA).toFixed(2) + 's';
+        mg.style.transform = 'scaleX(' + Math.min(1, t / SAKOFA) + ')';
+        if (t > 0.05 && !tg.children.length) {
+          line(tg, '<span class="sakofa-s">   Compiling</span> encoding_rs v0.8.44 <span class="dim">(build script)</span>');
+          line(tg, '<span class="sakofa-s">   Compiling</span> ripgrep v16.0.0 <span class="dim">(build script)</span>');
+        }
+        if (t >= SAKOFA) {
+          sakofaDone = true;
+          line(tg, '<span class="dim">     61 units restored from cache, hashes verified</span>');
+          line(tg, '<span class="sakofa-s">    Finished</span> `dev` profile [unoptimized + debuginfo] target(s) in 0.30s');
+          line(tg, '<span class="dim">$ sakofa test   <span style="color:var(--tide)"># the agent is already running tests</span></span>');
+        }
+      }
+      if (t < CARGO) { requestAnimationFrame(tick); }
+      else {
+        line(tc, '<span class="s">    Finished</span> `dev` profile [unoptimized + debuginfo] target(s) in 9.64s');
+        cc.textContent = '9.64s'; btn.disabled = false; btn.textContent = 'Replay again';
+      }
+    }
+    requestAnimationFrame(tick);
+  });
+})();
+</script>
