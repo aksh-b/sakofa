@@ -59,9 +59,10 @@ or the rustc binary change. `SAKOFA_NO_GRAPH_CACHE=1` disables it.
 
 The whole command goes to cargo when any of these is true:
 
-- Environment: `RUSTC_WRAPPER`, `RUSTC_WORKSPACE_WRAPPER`, `CARGO_INCREMENTAL`, `CARGO_LOG`,
+- Environment: `RUSTC_WRAPPER`, `RUSTC_WORKSPACE_WRAPPER`, `CARGO_LOG`,
   any `CARGO_BUILD_*` override listed in `preflight.rs`, any `CARGO_TARGET_*` other than
-  `CARGO_TARGET_DIR`, any `CARGO_ENV_*` or `CARGO_UNSTABLE_*`.
+  `CARGO_TARGET_DIR`, any `CARGO_ENV_*` or `CARGO_UNSTABLE_*`. (`CARGO_INCREMENTAL` is fine: cargo applies it to
+  the unit graph, and the cache key ignores it, so CI and laptops share entries.)
 - Config: a `.cargo/config.toml` table or key outside the allow-list (for example
   `build.rustflags`), or a `[target.…]` section that applies to the host.
 - Manifests of local packages mentioning `trim-paths`, `cargo-features` or `rustflags`.

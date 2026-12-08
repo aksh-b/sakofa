@@ -223,7 +223,7 @@ Not implemented yet (these delegate to cargo or are absent):
 
 ```bash
 cargo test                      # unit tests
-scripts/compat.sh               # 56 end-to-end cargo-compatibility checks
+scripts/compat.sh               # 57 end-to-end cargo-compatibility checks
 scripts/bench.sh <project-dir>  # scoreboard vs cargo + any installed competitor
 ```
 

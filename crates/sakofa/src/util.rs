@@ -162,7 +162,9 @@ pub struct Shell {
 static SHELL: OnceLock<Shell> = OnceLock::new();
 
 pub fn init_shell(quiet: bool, verbose: u8, color: Option<&str>) {
-    let color = match color {
+    // Same precedence as cargo: --color, then CARGO_TERM_COLOR, then auto.
+    let env = std::env::var("CARGO_TERM_COLOR").ok();
+    let color = match color.or(env.as_deref()) {
         Some("always") => true,
         Some("never") => false,
         _ => io::stderr().is_terminal() && std::env::var_os("NO_COLOR").is_none(),

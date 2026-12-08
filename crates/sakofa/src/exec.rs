@@ -417,7 +417,11 @@ impl<'a> Engine<'a> {
                         util::status("Restored", &format!("{} v{} ({})", self.pl.pkg(u).name, self.pl.pkg(u).version, Planner::describe(u)));
                     }
                     done.content_key = content_key;
-                    self.restored_local.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    // Prewarm only rebuilds rustc's incremental state: pointless when it is off
+                    // (CARGO_INCREMENTAL=0, as on most CI runners).
+                    if u.profile.incremental {
+                        self.restored_local.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    }
                     // Output bytes changed under the same file names: dependents must re-check.
                     done.executed = true;
                     self.uplift(i, &done);

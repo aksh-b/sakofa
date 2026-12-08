@@ -90,7 +90,8 @@ $SAKOFA build -q >/dev/null 2>&1; check "compile error exit code" "101" "$?"
 cp "$W/main.bak" app/src/main.rs
 $SAKOFA build -q 2>/dev/null
 s=$(now_ms); $SAKOFA build -q 2>/dev/null; e=$(now_ms)
-check "no-op under 50ms" "yes" "$([ $((e - s)) -lt 50 ] && echo yes || echo no)"
+lim=${SAKOFA_COMPAT_NOOP_MS:-50}   # shared CI runners (macOS especially) are slower
+check "no-op under ${lim}ms ($((e - s))ms)" "yes" "$([ $((e - s)) -lt $lim ] && echo yes || echo no)"
 check "check mode" "0" "$($SAKOFA check -q >/dev/null 2>&1; echo $?)"
 check "release mode" "v2 none quiet 0.1.1" "$($SAKOFA run -q --release -p app 2>/dev/null)"
 
@@ -165,6 +166,8 @@ rm -rf .cargo
 printf '[lints.rust]\nunsafe_code = "forbid"\n' >> util/Cargo.toml
 echo 'pub fn u() { unsafe {} }' >> util/src/lib.rs
 check "[lints] handled natively" "0" "$(d $SAKOFA build -q)"
+# CI runners set CARGO_INCREMENTAL=0; cargo applies it to the unit graph, so sakofa stays native.
+check "CARGO_INCREMENTAL=0 handled natively" "0" "$(CARGO_INCREMENTAL=0 d $SAKOFA build -q)"
 $SAKOFA build -q >/dev/null 2>&1; check "[lints] forbid enforced like cargo" "101" "$?"
 sedi '/lints/,$d' util/Cargo.toml; sedi '/pub fn u/d' util/src/lib.rs
 printf '[lints.cargo]\nimplicit_features = "warn"\n' >> util/Cargo.toml

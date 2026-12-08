@@ -10,7 +10,8 @@ pub fn check_env(cwd: &Path) -> Result<(), String> {
     for (k, _) in std::env::vars() {
         let bad = matches!(
             k.as_str(),
-            "RUSTC_WRAPPER" | "RUSTC_WORKSPACE_WRAPPER" | "CARGO_INCREMENTAL" | "CARGO_BUILD_RUSTC_WRAPPER"
+            // CARGO_INCREMENTAL is allowed: cargo applies it to the unit graph's profiles.
+            "RUSTC_WRAPPER" | "RUSTC_WORKSPACE_WRAPPER" | "CARGO_BUILD_RUSTC_WRAPPER"
                 | "CARGO_BUILD_RUSTC_WORKSPACE_WRAPPER" | "CARGO_BUILD_TARGET" | "CARGO_BUILD_RUSTFLAGS"
                 | "CARGO_BUILD_JOBS" | "CARGO_BUILD_RUSTC" | "CARGO_BUILD_RUSTDOC" | "CARGO_BUILD_RUSTDOCFLAGS"
                 | "CARGO_UNSTABLE_BUILD_STD" | "CARGO_LOG"

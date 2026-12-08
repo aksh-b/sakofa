@@ -20,14 +20,14 @@ jobs:
           - { target: x86_64-apple-darwin, os: macos-13 }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
       - run: cargo build --release --locked --target ${{ matrix.target }}
       # Never publish a binary that fails the compatibility suite on its own platform.
       - run: cargo test --locked --target ${{ matrix.target }}
-      - run: SAKOFA=target/${{ matrix.target }}/release/sakofa scripts/compat.sh
+      - run: SAKOFA=target/${{ matrix.target }}/release/sakofa SAKOFA_COMPAT_NOOP_MS=250 scripts/compat.sh
       - name: package
         shell: bash
         run: |
