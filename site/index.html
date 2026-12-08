@@ -163,6 +163,8 @@ table.moments td.win { color: var(--tide-deep); font-weight: 700; }
 
 footer { margin-top: 72px; border-top: 1px solid var(--line); padding-block: 28px 40px; color: var(--muted); font-size: 0.88rem; }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 28px; justify-content: space-between; }
+footer a { color: inherit; text-decoration-color: var(--line); text-underline-offset: 3px; }
+footer a:hover { color: var(--ink); }
 
 @media (max-width: 860px) {
   .flow { grid-template-columns: 1fr 1fr; }
@@ -209,6 +211,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 28px; justify-content: 
       <a href="#limits">Limits</a>
       <a href="#agents">Agents</a>
       <a href="#install">Install</a>
+      <a href="https://github.com/aksh-b/sakofa">GitHub</a>
     </nav>
   </div>
 </header>
@@ -221,7 +224,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 28px; justify-content: 
       <p class="lede">You run <code>git worktree add</code> to try something on the side. It is the same commit you built ten minutes ago, one folder over, and cargo compiles all of it again: ten seconds on ripgrep, three minutes on nushell, six on typst.</p>
       <p class="lede" style="margin-top:14px">In Akan, <em>Sankofa</em> means &ldquo;go back and fetch it.&rdquo; sakofa fetches every crate your machine, or your team's cache, already built from exactly the same inputs. If it isn't sure, it runs cargo.</p>
       <div class="install" id="install">
-        <div class="cmd"><span class="p">$</span><span class="t" id="cmd1">cargo install --path crates/sakofa &amp;&amp; sakofa shim install</span><button class="copy" type="button" data-copy="cmd1">Copy</button></div>
+        <div class="cmd"><span class="p">$</span><span class="t" id="cmd1">cargo install --locked --git https://github.com/aksh-b/sakofa sakofa &amp;&amp; sakofa shim install</span><button class="copy" type="button" data-copy="cmd1">Copy</button></div>
       </div>
       <p class="facts">Linux and macOS natively · Windows passes straight through to cargo · stock rustc, no forked toolchain</p>
     </div>
@@ -367,7 +370,7 @@ anything already compiled in another worktree.</pre>
 <footer>
   <div class="wrap">
     <span>sakofa 0.1 · MIT OR Apache-2.0 · an independent project that works with cargo</span>
-    <span>Numbers reproducible with <code>scripts/bench.sh</code></span>
+    <span><a href="https://github.com/aksh-b/sakofa">Source on GitHub</a> · numbers reproducible with <a href="https://github.com/aksh-b/sakofa/blob/main/scripts/bench.sh"><code>scripts/bench.sh</code></a></span>
   </div>
 </footer>
 
