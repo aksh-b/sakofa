@@ -12,6 +12,7 @@ REPOS=${1:-$ROOT/scripts/scoreboard-repos.txt}
 RUNS=${2:-1}
 CHECKOUTS=${3:-2}
 SAKOFA=${SAKOFA:-$ROOT/target/release/sakofa}
+case $SAKOFA in /*) ;; *) SAKOFA="$PWD/$SAKOFA" ;; esac   # scripts cd into temp projects
 DIR=${SCOREBOARD_DIR:-$HOME/.cache/sakofa-scoreboard}
 OUT=$ROOT/docs
 mkdir -p "$DIR/repos" "$DIR/results" "$DIR/work" "$OUT"

@@ -6,6 +6,7 @@
 set -uo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 SAKOFA=${SAKOFA:-$ROOT/target/debug/sakofa}
+case $SAKOFA in /*) ;; *) SAKOFA="$PWD/$SAKOFA" ;; esac   # scripts cd into temp projects
 W=$(mktemp -d "${TMPDIR:-/tmp}/sakofa-compat.XXXXXX")
 trap 'rm -rf "$W"' EXIT
 export SAKOFA_CACHE_DIR="$W/cache"

@@ -13,6 +13,7 @@ PROJ=$(cd "${1:?usage: bench.sh <project-dir> [runs] [checkouts]}" && pwd)
 RUNS=${2:-3}
 CHECKOUTS=${3:-3}
 SAKOFA=${SAKOFA:-$(cd "$(dirname "$0")/.." && pwd)/target/release/sakofa}
+case $SAKOFA in /*) ;; *) SAKOFA="$PWD/$SAKOFA" ;; esac   # scripts cd into temp projects
 [ -x "$SAKOFA" ] || SAKOFA=$(cd "$(dirname "$0")/.." && pwd)/target/debug/sakofa
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/sakofa-bench.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT

@@ -19,6 +19,7 @@ set -uo pipefail
 PROJ=$(cd "${1:?usage: h2h.sh <project> <leaf> <lib> [tools]}" && pwd); LEAF=$2; LIB=$3; shift 3
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 SAKOFA=${SAKOFA:-$ROOT/target/release/sakofa}
+case $SAKOFA in /*) ;; *) SAKOFA="$PWD/$SAKOFA" ;; esac   # scripts cd into temp projects
 TOOLS=("$@"); [ ${#TOOLS[@]} -gt 0 ] || { TOOLS=(cargo); for t in sccache kache; do command -v $t >/dev/null && TOOLS+=($t); done; TOOLS+=(sakofa); }
 W=$(mktemp -d "${TMPDIR:-/tmp}/sakofa-h2h.XXXXXX"); trap 'rm -rf "$W"' EXIT
 IDLE=${IDLE:-20}
