@@ -8,7 +8,7 @@
 <h3 align="center">Compile each crate once. Reuse it everywhere.</h3>
 
 <p align="center">
-  A drop-in for <code>cargo build · check · test · run</code>.<br>
+  A drop-in for Rust's <code>cargo build · check · test · run</code>.<br>
   Restored only when every input matches, verified by content hash. Unsure? It just runs cargo.
 </p>
 

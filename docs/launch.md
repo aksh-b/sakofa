@@ -8,7 +8,7 @@ macOS CI and the fallback list are checked.
 
 ## Show HN
 
-**Title:** Show HN: sakofa – a cargo drop-in that fetches the crates your machine already built
+**Title:** Show HN: sakofa – a Rust build cache that reuses the crates your machine already built
 
 **Body:**
 
