@@ -12,6 +12,13 @@
   Restored only when every input matches, verified by content hash. Unsure? It just runs cargo.
 </p>
 
+<p align="center">
+  <a href="https://aksh-b.github.io/sakofa/">Website</a> ·
+  <a href="docs/scoreboard.md">Scoreboard</a> ·
+  <a href="docs/architecture.md">How it works</a> ·
+  <a href="docs/agents.md">Agents and worktrees</a>
+</p>
+
 ---
 
 You run `git worktree add` to try something on the side. It is the same commit you built ten

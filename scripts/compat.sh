@@ -133,10 +133,12 @@ check "build right after restore (prewarm stopped) is correct" 'v2 shared-1 None
 pwwait
 check "prewarm finishes cleanly" "no" "$([ -e target/sakofa/debug/prewarm.incomplete ] && echo yes || echo no)"
 check "after prewarm: nothing to build" "0 built" "$(SAKOFA_STATS=1 $SAKOFA build -p app 2>&1 | grep -o '[0-9]* built')"
-before=$(ls target/debug/deps | grep '^app-' | sort | tr '\n' ' ')
+# Compare metadata hashes, not file lists: macOS (split-debuginfo=unpacked) also leaves .o files.
+hashes() { ls target/debug/deps | grep -o '^app-[0-9a-f]\{16\}' | sort -u | tr '\n' ' '; }
+before=$(hashes)
 echo 'pub fn extra() {}' >> util/src/lib.rs
 check "edit after prewarm" 'v2 shared-1 None' "$($SAKOFA run -q -p app 2>/dev/null)"
-check "upstream edit keeps dependent's -C metadata (incremental reuse)" "$before" "$(ls target/debug/deps | grep '^app-' | sort | tr '\n' ' ')"
+check "upstream edit keeps dependent's -C metadata (incremental reuse)" "$before" "$(hashes)"
 pwwait
 rm -rf target; $SAKOFA build -q -p app >/dev/null 2>&1; sleep 0.3; rm -rf target
 check "rm -rf target during a prewarm, then build" 'v2 shared-1 None' "$($SAKOFA run -q -p app 2>/dev/null)"
